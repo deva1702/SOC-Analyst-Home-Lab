@@ -1,0 +1,2 @@
+timestamp,parent_process,parent_process_id,child_process,child_process_id,detection_reason,status
+2026-12-06T19:07:37.4444947+05:30,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,23412,C:\Windows\System32\cmd.exe,30608,A scripting process launched another scripting process,Requires Investigation

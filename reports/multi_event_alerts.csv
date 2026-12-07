@@ -1,0 +1,2 @@
+timestamp,parent_process,parent_pid,child_process,child_pid,command_line,matched_patterns,severity,status,reason
+2026-12-06T19:26:39.1339236+05:30,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,23412,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,12832,"""c:\windows\system32\windowspowershell\v1.0\powershell.exe"" -noprofile -executionpolicy bypass -command ""write-output soc_multi_event_test"" ",-executionpolicy bypass,Medium,Requires Investigation,A scripting process launched another scripting process with a suspicious command-line indicator.

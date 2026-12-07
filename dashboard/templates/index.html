@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1120">
+    <title>SENTINEL | SOC Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+</head>
+<body>
+<div class="app-container">
+    {% include "_sidebar.html" %}
+
+    <main class="main-content" id="overview">
+        <header class="topbar">
+            <div><h1>Security Overview</h1><p>Endpoint monitoring and investigation dashboard</p></div>
+            <div class="topbar-right"><span class="live-indicator">● LOCAL</span><time id="current-time"></time></div>
+        </header>
+
+        <section class="welcome-section">
+            <div><p class="eyebrow">SOC ANALYST HOME LAB</p><h2>Security Operations Center</h2>
+                <p>Review process activity, triage detections, and follow investigation results.</p></div>
+            <div class="system-status"><span class="status-dot"></span> Dashboard ready</div>
+        </section>
+
+        <section class="stats-grid" aria-label="Lab summary">
+            <article class="stat-card"><span class="stat-label">CORRELATED EVENTS</span><h2>{{ total_events }}</h2><p>Process relationships</p></article>
+            <article class="stat-card"><span class="stat-label">SECURITY ALERTS</span><h2>{{ total_alerts }}</h2><p>Multi-event detections</p></article>
+            <article class="stat-card"><span class="stat-label">INVESTIGATIONS</span><h2>{{ total_investigations }}</h2><p>Analyzed alerts</p></article>
+            <article class="stat-card"><span class="stat-label">BENIGN LAB FINDINGS</span>
+                <h2 class="success-number">{{ investigations | selectattr('classification', 'equalto', 'Benign Lab Activity') | list | length }}</h2>
+                <p>Known test markers</p></article>
+        </section>
+
+        <section class="overview-intro panel">
+            <p class="eyebrow">WORKSPACE OVERVIEW</p>
+            <h2>Choose an analyst workspace</h2>
+            <p>Each workspace has its own focused view. Select a section to review its records and tools.</p>
+        </section>
+        <section class="workspace-cards" aria-label="Analyst workspaces">
+            <a class="workspace-card" href="{{ url_for('workspace', section='alerts') }}"><span class="workspace-card-icon alert-icon">⚠</span><span class="workspace-card-count">{{ total_alerts }}</span><strong>Alert monitoring</strong><p>Review detections, indicators, and triage status.</p><span class="workspace-card-action">Open alerts <b>→</b></span></a>
+            <a class="workspace-card" href="{{ url_for('workspace', section='investigations') }}"><span class="workspace-card-icon investigation-icon">⌕</span><span class="workspace-card-count">{{ total_investigations }}</span><strong>Investigations</strong><p>Inspect analyst classifications and case notes.</p><span class="workspace-card-action">Open investigations <b>→</b></span></a>
+            <a class="workspace-card" href="{{ url_for('workspace', section='activity') }}"><span class="workspace-card-icon activity-icon">◷</span><span class="workspace-card-count">{{ total_events }}</span><strong>Event activity</strong><p>Trace correlated parent and child processes.</p><span class="workspace-card-action">Open timeline <b>→</b></span></a>
+            <a class="workspace-card" href="{{ url_for('workspace', section='reports') }}"><span class="workspace-card-icon report-icon">▤</span><strong>Reports</strong><p>Download generated investigation and event data.</p><span class="workspace-card-action">Browse reports <b>→</b></span></a>
+        </section>
+        <footer>LOCAL SOC ANALYST HOME LAB · Pattern detections require human investigation.</footer>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1120">
+    <title>{{ page_title }} | SENTINEL</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+</head>
+<body>
+<div class="app-container">
+    {% include "_sidebar.html" %}
+    <main class="main-content workspace-page">
+        <header class="topbar">
+            <div><p class="eyebrow">SOC ANALYST WORKSPACE</p><h1>{{ page_title }}</h1><p>{{ page_description }}</p></div>
+            <div class="topbar-right"><span class="live-indicator">● LOCAL</span><time id="current-time"></time></div>
+        </header>
+
+        {% if section == 'alerts' %}
+        <section class="workspace-heading"><div><span class="panel-tag">DETECTION QUEUE</span><h2>Alert queue</h2><p>Pattern matches need analyst review; they are not malware verdicts.</p></div><div class="workspace-total"><strong>{{ alerts | length }}</strong><span>alerts</span></div></section>
+        <section class="panel workspace-table-panel"><div class="table-wrapper"><table>
+            <thead><tr><th>TIME</th><th>PROCESS</th><th>PROCESS ID</th><th>INDICATOR</th><th>SEVERITY</th><th>STATUS</th><th></th></tr></thead>
+            <tbody>{% for alert in alerts | reverse %}<tr>
+                <td>{{ alert.timestamp }}</td><td class="process-cell">{{ alert.child_process.split('\\')[-1] }}</td><td>{{ alert.child_pid }}</td>
+                <td>{{ alert.matched_patterns }}</td><td><span class="severity-medium">{{ alert.severity }}</span></td><td>{{ alert.status }}</td>
+                <td><a class="table-action" href="{{ url_for('alert_details', alert_id=alert.key) }}">Investigate →</a></td>
+            </tr>{% else %}<tr><td colspan="7" class="empty-state">No alerts found. Run the analysis pipeline to populate the alert queue.</td></tr>{% endfor %}</tbody>
+        </table></div></section>
+
+        {% elif section == 'investigations' %}
+        <section class="workspace-heading"><div><span class="panel-tag">CASE REVIEW</span><h2>Investigation register</h2><p>Classifications are based on the project’s current lab marker rules.</p></div><div class="workspace-total"><strong>{{ investigations | length }}</strong><span>cases</span></div></section>
+        <section class="investigation-grid workspace-investigation-grid">
+            {% for item in investigations | reverse %}<article class="panel case-card"><div class="case-card-top"><span class="stat-label">{{ item.timestamp }}</span><span class="classification">{{ item.classification }}</span></div>
+                <h3>{{ item.child_process.split('\\')[-1] if item.child_process else "Unknown process" }}</h3><p class="case-meta">PID {{ item.child_pid or "N/A" }} · {{ item.severity or "Severity unavailable" }} · Confidence {{ item.confidence or "Unknown" }}</p>
+                <p class="case-note">{{ item.investigation_note or "No analyst note recorded." }}</p>
+                {% if item.key %}<a class="table-action" href="{{ url_for('alert_details', alert_id=item.key) }}">Open investigation →</a>{% endif %}
+            </article>{% else %}<div class="panel empty-workspace"><h3>No investigation records</h3><p>Run the investigation analyzer after detections to create analyst records.</p></div>{% endfor %}
+        </section>
+
+        {% elif section == 'activity' %}
+        <section class="workspace-heading"><div><span class="panel-tag">SYSMON PROCESS CREATE</span><h2>Correlated process timeline</h2><p>Parent and child process relationships ordered by event time.</p></div><div class="workspace-total"><strong>{{ timeline | length }}</strong><span>events</span></div></section>
+        <section class="panel timeline-workspace"><div class="timeline-list timeline-full">
+            {% for event in timeline | reverse %}<article class="timeline-event"><span class="timeline-event-marker"></span><time>{{ event.timestamp }}</time><div class="timeline-event-body"><h3>{{ event.child_process.split('\\')[-1] if event.child_process else "Unknown child process" }}</h3>
+                <p><span class="timeline-label">PARENT</span><code>{{ event.parent_process or "Unknown" }}</code></p><p><span class="timeline-label">CHILD</span><code>{{ event.child_process or "Unknown" }}</code></p>
+                <small>Parent PID {{ event.parent_pid or "?" }} → Child PID {{ event.child_pid or "?" }}</small></div></article>
+            {% else %}<div class="empty-workspace"><h3>No event activity</h3><p>Run the event correlator and timeline analyzer to build the process timeline.</p></div>{% endfor %}
+        </div></section>
+
+        {% elif section == 'reports' %}
+        <section class="workspace-heading"><div><span class="panel-tag">GENERATED OUTPUTS</span><h2>Lab report library</h2><p>Download output files created by the SOC analysis pipeline.</p></div><div class="workspace-total"><strong>{{ reports | length }}</strong><span>files</span></div></section>
+        <section class="report-library">
+            {% for filename, label, description in reports %}<article class="panel report-card"><span class="report-file-icon">CSV</span><div class="report-card-copy"><h3>{{ label }}</h3><p>{{ description }}</p><small>{{ filename }}</small></div><a class="report-download" href="{{ url_for('download_report', filename=filename) }}" aria-label="Download {{ label }}">↓</a></article>
+            {% else %}<div class="panel empty-workspace"><h3>No reports generated</h3><p>Run the analysis pipeline to generate downloadable reports.</p></div>{% endfor %}
+        </section>
+        {% endif %}
+        <footer>LOCAL SOC ANALYST HOME LAB · Data is read from the project reports folder.</footer>
+    </main>
+</div>
+</body>
+</html>

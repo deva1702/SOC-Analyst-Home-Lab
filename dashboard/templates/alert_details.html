@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1120">
+    <title>Alert Investigation | SENTINEL</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app-container">
+    {% include "_sidebar.html" %}
+
+    <main class="main-content investigation-page">
+        <header class="topbar">
+            <div><h1>Alert Investigation</h1><p>Review detection evidence and process context</p></div>
+            <a href="{{ url_for('workspace', section='alerts') }}" class="back-link">← Back to alerts</a>
+        </header>
+
+        <section class="welcome-section investigation-heading">
+            <div><p class="eyebrow">CASE REVIEW · {{ alert.timestamp or "TIME UNKNOWN" }}</p>
+                <h2>{{ alert.child_process.split('\\')[-1] if alert.child_process else "Unknown process" }}</h2>
+                <p>Child process PID {{ alert.child_pid or "N/A" }} · Parent {{ alert.parent_process.split('\\')[-1] if alert.parent_process else "Unknown" }}</p></div>
+            <span class="severity-medium">{{ alert.severity or "Unknown severity" }}</span>
+        </section>
+
+        <section class="stats-grid investigation-stats" aria-label="Alert summary">
+            <article class="stat-card"><span class="stat-label">SEVERITY</span><h2>{{ alert.severity or "Unknown" }}</h2><p>Detection priority</p></article>
+            <article class="stat-card"><span class="stat-label">ALERT STATUS</span><h2 class="stat-value">{{ alert.status or "Unknown" }}</h2><p>Current triage state</p></article>
+            <article class="stat-card"><span class="stat-label">CLASSIFICATION</span><h2 class="stat-value">{{ investigation.classification if investigation else "Pending" }}</h2><p>{% if investigation %}Confidence: {{ investigation.confidence or "Unknown" }}{% else %}Investigation not yet recorded{% endif %}</p></article>
+            <article class="stat-card"><span class="stat-label">MATCHED INDICATORS</span><h2>{{ alert.matched_patterns.split(';') | length if alert.matched_patterns else 0 }}</h2><p>{{ alert.matched_patterns or "No indicators recorded" }}</p></article>
+        </section>
+
+        <section class="content-grid investigation-grid">
+            <article class="panel">
+                <div class="panel-header"><div><p class="eyebrow">PROCESS CONTEXT</p><h3>Parent and child relationship</h3></div><span class="panel-tag">SYSMON EVENT 1</span></div>
+                <div class="detail-list">
+                    <div class="detail-row"><span>Parent process</span><code>{{ alert.parent_process or "Not recorded" }}</code></div>
+                    <div class="detail-row"><span>Parent PID</span><code>{{ alert.parent_pid or "N/A" }}</code></div>
+                    <div class="detail-row"><span>Child process</span><code>{{ alert.child_process or "Not recorded" }}</code></div>
+                    <div class="detail-row"><span>Child PID</span><code>{{ alert.child_pid or "N/A" }}</code></div>
+                    <div class="detail-row"><span>Timestamp</span><code>{{ alert.timestamp or "Not recorded" }}</code></div>
+                </div>
+                <div class="process-flow"><span>{{ alert.parent_process.split('\\')[-1] if alert.parent_process else "Parent" }}<small>PID {{ alert.parent_pid or "?" }}</small></span><b aria-hidden="true">→</b><span>{{ alert.child_process.split('\\')[-1] if alert.child_process else "Child" }}<small>PID {{ alert.child_pid or "?" }}</small></span></div>
+            </article>
+
+            <article class="panel">
+                <div class="panel-header"><div><p class="eyebrow">DETECTION</p><h3>Why this alert fired</h3></div></div>
+                <p class="detail-copy">{{ alert.reason or alert.detection_reason or "The command line matched one or more configured suspicious indicators in a scripting process relationship." }}</p>
+                <div class="indicator-list">
+                    {% for indicator in alert.matched_patterns.replace(';', ',').split(',') if alert.matched_patterns %}
+                    <span class="indicator-chip">{{ indicator.strip() }}</span>
+                    {% else %}<span class="empty-state">No matched indicators recorded.</span>{% endfor %}
+                </div>
+                <p class="triage-note"><strong>Triage note</strong><br>Pattern matches are leads for investigation. Confirm authorization and review surrounding endpoint activity before drawing a conclusion.</p>
+            </article>
+        </section>
+
+        <section class="panel command-panel">
+            <div class="panel-header"><div><p class="eyebrow">RAW EVIDENCE</p><h3>Command line</h3></div><span class="panel-tag">EVENT DATA</span></div>
+            <pre class="command-line">{{ alert.command_line or "Command line was not recorded for this event." }}</pre>
+        </section>
+
+        <section class="panel result-panel">
+            <div class="panel-header"><div><p class="eyebrow">ANALYST REVIEW</p><h3>Investigation result</h3></div>
+                {% if investigation %}<span class="classification">{{ investigation.classification or "Unclassified" }}</span>{% else %}<span class="panel-tag">PENDING</span>{% endif %}</div>
+            {% if investigation %}
+                <div class="result-summary"><div><span class="detail-label">Confidence</span><strong>{{ investigation.confidence or "Unknown" }}</strong></div>
+                    <div><span class="detail-label">Analyst note</span><p>{{ investigation.investigation_note or investigation.analyst_note or "No analyst note recorded." }}</p></div></div>
+            {% else %}<p class="empty-state">No investigation result is available yet. Run the investigation analyzer after detection, then refresh this page.</p>{% endif %}
+        </section>
+        <footer>LOCAL SOC ANALYST HOME LAB · Treat this alert as an investigation lead.</footer>
+    </main>
+</div>
+</body>
+</html>

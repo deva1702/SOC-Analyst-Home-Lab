@@ -1,0 +1,46 @@
+<aside class="sidebar" aria-label="SENTINEL workspace">
+    <a class="brand" href="{{ url_for('dashboard') }}" aria-label="SENTINEL home">
+        <span class="brand-icon" aria-hidden="true">S</span>
+        <span class="brand-copy"><strong>SENTINEL</strong><small>SECURITY OPERATIONS</small></span>
+    </a>
+
+    <div class="sidebar-workspace">
+        <span class="workspace-mark" aria-hidden="true">SOC</span>
+        <span><strong>Analyst workspace</strong><small>Home lab</small></span>
+        <span class="workspace-chevron" aria-hidden="true">⌄</span>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Workspace navigation">
+        <p class="nav-heading">MONITOR</p>
+        <a href="{{ url_for('dashboard') }}#overview" class="nav-link {% if active_page == 'overview' %}active{% endif %}" {% if active_page == 'overview' %}aria-current="page"{% endif %}>
+            <span class="nav-icon" aria-hidden="true">◈</span><span>Overview</span>
+        </a>
+        <a href="{{ url_for('workspace', section='alerts') }}" class="nav-link {% if active_page == 'alerts' %}active{% endif %}" {% if active_page == 'alerts' %}aria-current="page"{% endif %}>
+            <span class="nav-icon" aria-hidden="true">⚠</span><span>Alert monitoring</span>
+        </a>
+        <a href="{{ url_for('workspace', section='investigations') }}" class="nav-link {% if active_page == 'investigations' %}active{% endif %}" {% if active_page == 'investigations' %}aria-current="page"{% endif %}>
+            <span class="nav-icon" aria-hidden="true">⌕</span><span>Investigations</span>
+        </a>
+        <a href="{{ url_for('workspace', section='activity') }}" class="nav-link {% if active_page == 'activity' %}active{% endif %}" {% if active_page == 'activity' %}aria-current="page"{% endif %}>
+            <span class="nav-icon" aria-hidden="true">◷</span><span>Event activity</span>
+        </a>
+
+        <p class="nav-heading nav-heading-spaced">WORKSPACE</p>
+        <a href="{{ url_for('workspace', section='reports') }}" class="nav-link {% if active_page == 'reports' %}active{% endif %}" {% if active_page == 'reports' %}aria-current="page"{% endif %}>
+            <span class="nav-icon" aria-hidden="true">▤</span><span>Reports</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <section class="lab-status" aria-label="Lab environment status">
+            <div class="lab-status-heading"><span class="status-dot"></span><strong>Lab environment</strong></div>
+            <p>Local reports are available in this workspace.</p>
+            <span class="lab-status-tag">LOCAL · OFFLINE DATA</span>
+        </section>
+        <div class="sidebar-account">
+            <span class="account-avatar" aria-hidden="true">A</span>
+            <span><strong>SOC Analyst</strong><small>Local workspace</small></span>
+            <span class="account-menu" aria-hidden="true">···</span>
+        </div>
+    </div>
+</aside>
