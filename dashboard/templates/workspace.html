@@ -50,7 +50,7 @@
         {% elif section == 'reports' %}
         <section class="workspace-heading"><div><span class="panel-tag">GENERATED OUTPUTS</span><h2>Lab report library</h2><p>Download output files created by the SOC analysis pipeline.</p></div><div class="workspace-total"><strong>{{ reports | length }}</strong><span>files</span></div></section>
         <section class="report-library">
-            {% for filename, label, description in reports %}<article class="panel report-card"><span class="report-file-icon">CSV</span><div class="report-card-copy"><h3>{{ label }}</h3><p>{{ description }}</p><small>{{ filename }}</small></div><a class="report-download" href="{{ url_for('download_report', filename=filename) }}" aria-label="Download {{ label }}">↓</a></article>
+            {% for filename, label, description in reports %}<article class="panel report-card"><span class="report-file-icon">{{ 'MD' if filename.endswith('.md') else 'CSV' }}</span><div class="report-card-copy"><h3>{{ label }}</h3><p>{{ description }}</p><small>{{ filename }}</small></div><a class="report-download" href="{{ url_for('download_report', filename=filename) }}" aria-label="Download {{ label }}">↓</a></article>
             {% else %}<div class="panel empty-workspace"><h3>No reports generated</h3><p>Run the analysis pipeline to generate downloadable reports.</p></div>{% endfor %}
         </section>
         {% endif %}

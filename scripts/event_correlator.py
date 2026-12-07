@@ -1,7 +1,6 @@
 import json
 import subprocess
 import csv
-import os
 from pathlib import Path
 
 MAX_EVENTS = 500
@@ -48,16 +47,6 @@ def get_sysmon_events():
 
     events = json.loads(result.stdout)
     return events if isinstance(events, list) else [events]
-
-
-def extract_field(message, field_name):
-    for line in message.splitlines():
-        line = line.strip()
-
-        if line.startswith(field_name + ":"):
-            return line.split(":", 1)[1].strip()
-
-    return "Unknown"
 
 
 def parse_events(raw_events):
